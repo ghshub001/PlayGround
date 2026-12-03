@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playground</title>
+<style>
+:root{--paper:#f3ecdd;--card:#faf5e9;--ink:#b4391f;--text:#2b2620;--mute:#7a6f5e;--rule:#cfc3a8;--code:#2b2620;--codet:#f3ecdd}
+:root[data-theme=night]{--paper:#1c1915;--card:#242019;--ink:#e2744f;--text:#e9e0cd;--mute:#968b76;--rule:#3b352b;--code:#0f0d0a;--codet:#e9e0cd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.55 Georgia,"Iowan Old Style",serif}
+header{display:flex;align-items:baseline;gap:18px;padding:16px 26px 10px;border-bottom:2px solid var(--text)}
+h1{font-size:26px;margin:0;font-weight:normal;font-style:italic;letter-spacing:-.01em}
+h1 b{font-style:normal;color:var(--ink)}
+.live{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}.live:before{content:"";display:inline-block;width:7px;height:7px;background:var(--ink);border-radius:50%;margin-right:6px}
+.sp{flex:1}
+
+html,body{height:100%}body{display:flex;flex-direction:column}
+.tabs{display:flex;gap:6px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:780px;margin:0 auto;padding:18px 22px 20px}
+#chat{flex:1;height:auto;min-height:0}
+.empty{color:var(--mute);font-style:italic;margin:12vh 0;text-align:center}
+.scrim{position:fixed;inset:0;background:#0006;display:none;z-index:5}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--paper);border-left:2px solid var(--text);transform:translateX(100%);transition:transform .18s;z-index:6;display:flex;flex-direction:column}
+body.open .drawer{transform:none}body.open .scrim{display:block}
+.dh{display:flex;align-items:baseline;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.dh b{font-style:italic;font-weight:normal;font-size:20px}
+.pn{display:none;overflow:auto;padding:16px 20px 30px;flex:1}.pn.on{display:block}
+.pn>h2:first-child{margin-top:0}
+.pn button.wide{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px}
+button.tab.on{border-color:var(--ink);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg{display:flex;gap:8px;align-items:baseline;margin-top:14px}.tg label{margin:0;font-style:normal;font-weight:bold}
+#chat{height:52vh;overflow:auto;padding-right:8px}
+.msg{padding:2px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--rule);white-space:pre-wrap;word-wrap:break-word;position:relative}
+.msg:before{display:block;font:11px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:3px;color:var(--mute)}
+.user:before{content:"you"}.assistant:before{content:"model";color:var(--ink)}
+.user{font-style:italic}
+.think{font-size:13px;color:var(--mute);border-left:3px solid var(--rule);padding-left:10px;margin:4px 0 8px;white-space:pre-wrap}
+.msg pre{background:var(--code);color:var(--codet);padding:10px;overflow:auto;font-size:13px;white-space:pre}
+.msg code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.msg .cp{position:absolute;top:0;right:0;font-size:11px;padding:0 6px;border:0;background:none;color:var(--mute)}
+.compose{border:2px solid var(--text);background:var(--card);padding:10px}.compose textarea{border:0;background:none;padding:2px}.compose textarea:focus{outline:0}
+#err{color:var(--ink);margin-top:6px;font-style:italic}
+.shot{font:bold 13px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big{font:22px ui-monospace,Menlo,monospace}.stats small{margin:0}
+table{width:100%;border-collapse:collapse;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+td{padding:4px 0;border-bottom:1px dotted var(--rule)}td:last-child{text-align:right}td:first-child{font-family:Georgia,serif;font-size:14px}
+pre.code{background:var(--code);color:var(--codet);padding:10px;overflow:auto;font-size:11.5px;max-height:190px;margin:4px 0}
+canvas{width:100%;height:60px;margin-top:10px;border-bottom:1px solid var(--text)}
+.note{font-style:italic;color:var(--mute);font-size:13px;margin-top:20px}
+.ex{font-size:13.5px;line-height:1.45;margin:6px 0;color:var(--text)}.pn[data-p=stats] .ex b{font-weight:bold}
+.set{padding:14px 0;border-bottom:1px solid var(--rule)}.set:last-child{border-bottom:0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.sn{font-weight:bold}.sv{font:14px ui-monospace,Menlo,monospace;color:var(--ink)}
+.chk{margin:0;font-style:normal;font-size:13px;display:flex;gap:6px;align-items:center}
+.set small{margin-top:8px}.set input[type=checkbox]{width:18px;height:18px}
+.pn[data-p=settings] h2{margin-top:22px}.pn[data-p=settings] h2:first-child{margin-top:0}
+</style></head><body>
+<header><h1>The <b>Playground</b></h1><span class="sp"></span>
+<div class="tabs"><button class="tab" data-p="settings">Settings</button><button class="tab" data-p="stats">Stats</button><button class="tab" data-p="code">Code</button><button class="tab" data-p="more">More</button></div></header>
+<main>
+ <div id="chat"><div class="empty" id="empty">Nothing here yet. Ask it something.</div></div>
+ <div class="compose">
+  <textarea id="prompt" rows="4" placeholder="Ask something…"></textarea>
+  <div class="row" style="margin-top:6px"><small class="hint" style="flex:1;margin:0">Ctrl+Enter or Cmd+Enter sends. Esc stops it.</small>
+  <button id="regen">try again</button><button id="stopb">stop</button><button id="go" class="pri">Send</button></div>
+ </div>
+ <div id="err"></div>
+ </main>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer"><div class="dh"><b id="dt">Settings</b><button id="dx">close</button></div>
+<div class="pn" data-p="settings">
+<h2>Connection</h2>
+<div class="set"><div class="sh"><span class="sn">API key</span></div>
+ <input type="password" id="key" placeholder="gsk_..." autocomplete="off">
+ <div class="sh" style="margin-top:10px"><label class="chk"><input type="checkbox" id="rem"> Keep it for this tab</label><button id="clr">forget key</button></div>
+ <small>Stays in your browser. The only place it goes is Groq.</small></div>
+<div class="set"><div class="sh"><span class="sn">Model</span></div>
+ <select id="model"><option>llama-3.3-70b-versatile</option><option>llama-3.1-8b-instant</option><option>openai/gpt-oss-20b</option><option>openai/gpt-oss-120b</option><option>qwen/qwen3-32b</option></select></div>
+<h2>Persona</h2>
+<div class="set"><div class="sh"><span class="sn">Preset</span></div>
+ <select id="preset"><option value="">pick a persona or write your own</option><option>You are a concise assistant.</option><option>You are a Socratic tutor. Answer with guiding questions.</option><option>You are a senior code reviewer. Be blunt and specific.</option><option>Explain everything like I'm five.</option></select></div>
+<div class="set"><div class="sh"><span class="sn">System prompt</span></div>
+ <textarea id="sys" rows="3" placeholder="Optional"></textarea></div>
+<h2>Knobs</h2>
+<div class="set"><div class="sh"><span class="sn">Temperature</span><span class="sv" id="tv">0.7</span></div>
+ <input type="range" id="temp" min="0" max="2" step="0.1" value="0.7">
+ <small>Low is steady and predictable, high is looser and more surprising.</small></div>
+<div class="set"><div class="sh"><span class="sn">Top-p</span><span class="sv" id="pv">1</span></div>
+ <input type="range" id="topp" min="0" max="1" step="0.05" value="1"></div>
+<div class="set"><div class="sh"><span class="sn">Max tokens</span></div>
+ <input type="number" id="max" value="512" min="16" max="8192">
+ <small>Free accounts get a small tokens-per-minute allowance, so keep this low while you're exploring. On reasoning models the budget includes the thinking. Set it too low and you get thoughts but no answer.</small></div>
+<div class="set"><div class="sh"><span class="sn">Stop sequences</span></div>
+ <input type="text" id="stop" placeholder="END, ###">
+ <small>Comma separated, four at most. Left out of the request when empty.</small></div>
+<h2>Switches</h2>
+<div class="set"><div class="sh"><span class="sn">Web search</span><input type="checkbox" id="web"></div>
+ <small>Costs extra input tokens and a few seconds before the first word. Only the gpt-oss models can do it.</small></div>
+<div class="set"><div class="sh"><span class="sn">Reasoning</span><input type="checkbox" id="reason"></div>
+ <small>The model thinks before answering. You pay for those tokens even though you never see most of them, and they count against your per-minute quota. Leave it off while you're learning.</small></div>
+</div>
+<div class="pn" data-p="stats">
+ <h2>What kind of prompt is this?</h2>
+ <div class="shot" id="shot">ZERO-SHOT</div><span id="shotn" class="hint"></span>
+ <p class="ex" id="shotx"></p>
+ <div class="ex"><b>What was found</b></div>
+ <table id="rt"></table>
+ <small>The biggest count wins. The rules overlap (one example can match "Input:" and an arrow at once), so adding them up would count the same example twice.</small>
+ <div class="ex" style="margin-top:12px"><b>The three kinds</b></div>
+ <p class="ex"><b>Zero-shot:</b> you only give the instruction and the model works it out cold. It's cheap and quick, but the format of the answer is up to the model.</p>
+ <p class="ex"><b>One-shot:</b> you show one worked example. It's enough to pin down the format you want.</p>
+ <p class="ex"><b>Few-shot:</b> two or more examples. The model copies the pattern more reliably, but every example is input tokens you pay for on every turn.</p>
+ <div class="ex" style="margin-top:12px"><b>Tip</b></div>
+ <p class="ex" id="tip"></p>
+ <h2>Speed, last reply</h2>
+ <div class="stats">
+  <div><div class="big" id="ttft">–</div><small>ms to first word</small></div>
+  <div><div class="big" id="tot">–</div><small>seconds</small></div>
+  <div><div class="big" id="tps">–</div><small>tokens/sec</small></div></div>
+ <small>Searching and thinking both push the first word back. That delay is what they cost you in time.</small>
+ <h2>Tokens</h2>
+ <table>
+  <tr><td>Input</td><td id="u_in">–</td></tr><tr><td>Reasoning</td><td id="u_re">–</td></tr>
+  <tr><td>Output</td><td id="u_out">–</td></tr><tr><td><b>Total</b></td><td id="u_tot"><b>–</b></td></tr>
+  <tr><td>Left this minute</td><td id="u_left">–</td></tr>
+  <tr><td>This session</td><td id="u_sess">0</td></tr></table>
+ <canvas id="cv" width="300" height="60"></canvas><small>input tokens, turn by turn</small>
+ <p class="note">Watch that bar chart climb. The model remembers nothing, so every turn re-sends the whole conversation. Real apps run into a quota just like this one, and watching it drain is the lesson.</p>
+</div>
+<div class="pn" data-p="code"><h2>The same request, as code</h2>
+ <small style="margin:0 0 6px">Follows the knobs and whatever is in the box above. Your key is left out. Export GROQ_API_KEY first.</small>
+ <div class="row"><b style="font-weight:normal;font-style:italic">curl</b><button data-cp="curl">copy</button></div><pre class="code" id="curl"></pre>
+ <div class="row"><b style="font-weight:normal;font-style:italic">python, OpenAI client aimed at Groq</b><button data-cp="py">copy</button></div><pre class="code" id="py"></pre>
+</div>
+<div class="pn" data-p="more"><h2>Chat</h2>
+<button class="wide" id="export">Save this chat as a file</button><button class="wide" id="reset">Start over (clears the chat)</button>
+<h2>Look</h2><button class="wide" id="theme">Switch day / night</button></div>
+</aside>
+<script>
+const $=id=>document.getElementById(id);
+function openP(p){document.body.classList.add('open');$('dt').textContent={settings:'Settings',stats:'Stats',code:'Code',more:'More'}[p];document.querySelectorAll('.pn').forEach(e=>e.classList.toggle('on',e.dataset.p==p));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.p==p))}
+function closeP(){document.body.classList.remove('open');document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>document.body.classList.contains('open')&&b.classList.contains('on')?closeP():openP(b.dataset.p));
+$('dx').onclick=$('scrim').onclick=closeP;
+let hist=[],ctl=null,turns=[],sess=0;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(s){s=esc(s);s=s.replace(/```(\w*)\n?([\s\S]*?)```/g,'<pre><code>$2</code></pre>');
+ return s.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')}
+try{const k=sessionStorage.getItem('gk');if(k){$('key').value=k;$('rem').checked=true}}catch(e){}
+$('rem').onchange=()=>{try{$('rem').checked?sessionStorage.setItem('gk',$('key').value):sessionStorage.removeItem('gk')}catch(e){}};
+$('key').oninput=()=>{if($('rem').checked)$('rem').onchange()};
+$('clr').onclick=()=>{$('key').value='';$('rem').checked=false;try{sessionStorage.removeItem('gk')}catch(e){}};
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='night'?'':'night'};
+$('preset').onchange=e=>{if(e.target.value)$('sys').value=e.target.value;refresh()};
+$('temp').oninput=()=>{$('tv').textContent=$('temp').value;refresh()};
+$('topp').oninput=()=>{$('pv').textContent=$('topp').value;refresh()};
+const isOss=()=>$('model').value.startsWith('openai/gpt-oss'),isQ=()=>$('model').value.startsWith('qwen');
+function body(extra){
+ const msgs=[...($('sys').value.trim()?[{role:'system',content:$('sys').value.trim()}]:[]),...hist,...(extra?[{role:'user',content:extra}]:[])];
+ const b={model:$('model').value,messages:msgs,temperature:+$('temp').value,top_p:+$('topp').value,max_completion_tokens:+$('max').value||512,stream:true,stream_options:{include_usage:true}};
+ const st=$('stop').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,4);if(st.length)b.stop=st;
+ if(isOss()){b.reasoning_effort=$('reason').checked?'medium':'low';if($('reason').checked)b.include_reasoning=true;if($('web').checked)b.tools=[{type:'browser_search'}]}
+ else if(isQ()){b.reasoning_effort=$('reason').checked?'default':'none'}
+ return b}
+function refresh(){
+ const b=body($('prompt').value.trim()||'<your prompt>');
+ $('curl').textContent=`curl https://api.groq.com/openai/v1/chat/completions \\\n  -H "Authorization: Bearer $GROQ_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(b,null,2).replace(/'/g,"'\\''")}'`;
+ const p=JSON.stringify(b,null,4).replace(/\btrue\b/g,'True').replace(/\bfalse\b/g,'False');
+ $('py').textContent=`import os\nfrom openai import OpenAI\n\nclient = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=os.environ["GROQ_API_KEY"])\nparams = ${p}\nfor chunk in client.chat.completions.create(**params):\n    if chunk.choices:\n        print(chunk.choices[0].delta.content or "", end="")`;
+ analyze();$('web').disabled=!isOss()}
+function analyze(){
+ const txt=($('sys').value+'\n'+$('prompt').value);
+ const rules=[/^\s*(input|q|question|user)\s*[:\-]/gim,/^\s*(output|a|answer|assistant)\s*[:\-]/gim,/^\s*example\s*\d*\s*[:\-]/gim,/->|=>|→/g,/<example>/gi];
+ const names=['Input / Q / Question lines','Output / A / Answer lines','"Example 1:" style headings','Arrows (a -> b)','<example> tags'];
+ const cs=rules.map(r=>(txt.match(r)||[]).length);
+ const n=Math.max(...cs);
+ const lab=n==0?'ZERO-SHOT':n==1?'ONE-SHOT':'FEW-SHOT';
+ const tk=Math.ceil(txt.length/4);
+ $('shot').textContent=lab;$('shotn').textContent=` · ${n} example${n==1?'':'s'} detected · about ${tk} prompt tokens`;
+ $('shotx').textContent=n==0?'No examples found. The model gets the instruction alone and has to guess the style and format of the answer.':n==1?'One example found. The model has a single sample to copy the format from.':`${n} examples found. The model has a clear pattern to follow.`;
+ $('rt').innerHTML=names.map((nm,i)=>`<tr><td>${nm}</td><td>${cs[i]}</td></tr>`).join('');
+ $('tip').textContent=n==0?(tk>150?'Long instruction with no examples. If the answers come back in the wrong shape, add one short example.':'If the answer format matters, add one short example, for instance a line starting with "Input:" then "Output:".'):n>=4?'Plenty of examples. Remember they are re-sent every turn, so trim them if your tokens-per-minute quota is draining.':'Good balance. Add more only if the model still gets the pattern wrong.'}
+document.querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',refresh));$('model').onchange=refresh;
+document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText($(b.dataset.cp).textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)});
+function add(role,text){const em=$('empty');if(em)em.remove();const d=document.createElement('div');d.className='msg '+role;const th=document.createElement('div');th.className='think';th.style.display='none';
+ const c=document.createElement('div');d.append(th,c);if(role=='assistant'){const b=document.createElement('button');b.className='cp';b.textContent='copy';b.onclick=()=>navigator.clipboard.writeText(c.textContent);d.append(b)}
+ c.innerHTML=md(text||'');$('chat').append(d);$('chat').scrollTop=1e9;return{c,th}}
+async function send(text){
+ const key=$('key').value.trim();$('err').textContent='';
+ if(!key){openP('settings');return $('err').textContent='Paste a Groq key in Settings first.'};
+ if(!text)return;
+ const b=body(text);hist.push({role:'user',content:text});add('user',text);$('prompt').value='';refresh();
+ const o=add('assistant','…');let ans='',th='',t0=performance.now(),tf=null,usage=null;ctl=new AbortController();$('go').disabled=true;
+ try{
+  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:ctl.signal,headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const left=r.headers.get('x-ratelimit-remaining-tokens');if(left)$('u_left').textContent=(+left).toLocaleString();
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error((e.error&&e.error.message)||('HTTP '+r.status))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
+   for(const l of ls){if(!l.startsWith('data:')||l.includes('[DONE]'))continue;let j;try{j=JSON.parse(l.slice(5))}catch(e){continue}
+    const d=j.choices&&j.choices[0]&&j.choices[0].delta;if(j.usage)usage=j.usage;else if(j.x_groq&&j.x_groq.usage)usage=j.x_groq.usage;
+    if(d){const rs=d.reasoning||d.reasoning_content;if(rs){th+=rs;o.th.style.display='block';o.th.textContent='thinking: '+th}
+     if(d.content){if(tf===null)tf=performance.now()-t0;ans+=d.content;o.c.innerHTML=md(ans)}}
+    $('chat').scrollTop=1e9}}
+  const tot=(performance.now()-t0)/1000;hist.push({role:'assistant',content:ans});
+  if(!ans)o.c.textContent='(nothing came back. The thinking probably ate the whole token budget, so raise max tokens.)';
+  if(usage){const inn=usage.prompt_tokens||0,out=usage.completion_tokens||0,re=(usage.completion_tokens_details&&usage.completion_tokens_details.reasoning_tokens)||0;
+   $('u_in').textContent=inn;$('u_re').textContent=re||'–';$('u_out').textContent=out-re;$('u_tot').innerHTML='<b>'+(usage.total_tokens||inn+out)+'</b>';
+   sess+=usage.total_tokens||0;$('u_sess').textContent=sess.toLocaleString();turns.push(inn);draw();
+   $('tps').textContent=(out/Math.max(tot-(tf||0)/1000,.01)).toFixed(0)}
+  $('ttft').textContent=tf===null?'–':Math.round(tf);$('tot').textContent=tot.toFixed(1);
+ }catch(e){if(e.name=='AbortError'){hist.push({role:'assistant',content:ans||'(stopped)'});o.c.innerHTML=md(ans||'(stopped)')}else{hist.pop();o.c.textContent='';$('err').textContent=(/fetch|network|load failed/i.test(e.message)?'The request never left. Hosted artifact pages block calls to other sites, so open the downloaded file locally to reach Groq.':'Groq said: '+e.message)}}
+ $('go').disabled=false;ctl=null;refresh()}
+function draw(){const c=$('cv'),x=c.getContext('2d');x.clearRect(0,0,300,70);if(!turns.length)return;const m=Math.max(...turns),w=300/Math.max(turns.length,6);
+ x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink');turns.forEach((v,i)=>{const h=v/m*60;x.fillRect(i*w+4,68-h,w-8,h)})}
+$('go').onclick=()=>send($('prompt').value.trim());
+$('stopb').onclick=()=>ctl&&ctl.abort();
+$('regen').onclick=()=>{if(ctl)return;while(hist.length&&hist[hist.length-1].role=='assistant')hist.pop();const u=hist.pop();if(!u)return;
+ const ms=$('chat').querySelectorAll('.msg');ms[ms.length-1].remove();ms[ms.length-2].remove();send(u.content)};
+$('reset').onclick=()=>{ctl&&ctl.abort();hist=[];turns=[];sess=0;$('chat').innerHTML='<div class="empty" id="empty">Nothing here yet. Ask it something.</div>';['u_in','u_re','u_out','u_tot','u_left','ttft','tot','tps'].forEach(i=>$(i).textContent='–');$('u_sess').textContent='0';draw();refresh()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({model:$('model').value,system:$('sys').value,messages:hist},null,2)],{type:'application/json'}));a.download='conversation.json';a.click()};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();$('go').click()}if(e.key=='Escape'){if(ctl)ctl.abort();else closeP()}});
+refresh();
+</script></body></html>
